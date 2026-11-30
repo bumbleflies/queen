@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.6](https://github.com/bumbleflies/queen/compare/queen-v0.39.5...queen-v0.39.6) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency nodemailer to v10.6.2 ([#437](https://github.com/bumbleflies/queen/issues/437)) ([88b41a5](https://github.com/bumbleflies/queen/commit/88b41a56d5ec1d41eadb12516571ca688a104056))
+* **deps:** update dependency oxlint to v1.96.0 ([#438](https://github.com/bumbleflies/queen/issues/438)) ([fae9261](https://github.com/bumbleflies/queen/commit/fae9261f4190f3e75e4813dda0ce64168bbf05b2))
+
 ## [0.39.5](https://github.com/bumbleflies/queen/compare/queen-v0.39.4...queen-v0.39.5) (2026-11-30)
 
 
