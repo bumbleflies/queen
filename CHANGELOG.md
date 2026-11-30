@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.5](https://github.com/bumbleflies/queen/compare/queen-v0.39.4...queen-v0.39.5) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @hookform/resolvers to v7.0.10 ([#435](https://github.com/bumbleflies/queen/issues/435)) ([ab4775e](https://github.com/bumbleflies/queen/commit/ab4775e69cc0f474fc2f971cc503355bb52737af))
+
 ## [0.39.4](https://github.com/bumbleflies/queen/compare/queen-v0.39.3...queen-v0.39.4) (2026-11-28)
 
 
