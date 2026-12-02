@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll, beforeEach } from 'vitest';
+import { describe, expect, it, beforeAll, beforeEach, vi } from 'vitest';
 import mongoose from 'mongoose';
 import { connectMongo } from '../../db/mongo';
 import { Bill } from '../../models/Bill';
@@ -13,7 +13,7 @@ import {
   isMissingGmailScope,
   type BillIntakeDeps,
 } from '../billIntake';
-import type { OutgoingMail } from '../../services/GmailService';
+import type { GmailClientLike, OutgoingMail } from '../../services/GmailService';
 import { driveStub, gmailThread, gmailWith, intakeDeps, resetBills } from './helpers/intakeFixtures';
 
 beforeAll(async () => {
@@ -51,6 +51,51 @@ describe('billsMailbox', () => {
 });
 
 describe('runBillIntake', () => {
+  it('reads only mail addressed to the bills mailbox, not the same inbox’s expenses mail', async () => {
+    const list = vi.fn(async () => ({ data: { messages: [] } }));
+    const client = { users: { messages: { list, get: vi.fn() } } } as unknown as GmailClientLike;
+    await runBillIntake(intakeDeps({ client }));
+
+    const query = list.mock.calls[0][0].q ?? '';
+    expect(query).toContain('to:bills@bumbleflies.de');
+    expect(query).toContain('has:attachment');
+  });
+
+  it('never ingests a mail queen sent itself, even when it carries a PDF', async (ctx) => {
+    if (mongoose.connection.readyState !== 1) ctx.skip();
+    const { client } = gmailThread([
+      {
+        id: 'm1',
+        subject: 'Re: Spesen',
+        headers: [{ name: 'X-Queen-Mail', value: '1' }],
+        files: [{ fileName: 'beleg.pdf', bytes: Buffer.from('%PDF-1.4 own') }],
+      },
+    ]);
+    const { replies, sendReply } = replySpy();
+    const result = await runBillIntake(intakeDeps({ client, sendReply }));
+
+    expect(result).toMatchObject({ messages: 1, attachments: 0, created: 0, own: 1, notified: 0 });
+    expect(replies).toEqual([]);
+    expect(await Bill.countDocuments()).toBe(0);
+  });
+
+  it('still ingests a vendor mail that sets Auto-Submitted itself', async (ctx) => {
+    if (mongoose.connection.readyState !== 1) ctx.skip();
+    // RFC 3834 is not a queen marker: transactional vendor mail may carry it and
+    // still be a real invoice.
+    const { client } = gmailThread([
+      {
+        id: 'm1',
+        headers: [{ name: 'Auto-Submitted', value: 'auto-generated' }],
+        files: [{ fileName: 'rechnung.pdf', bytes: Buffer.from('%PDF-1.4 vendor') }],
+      },
+    ]);
+    const result = await runBillIntake(intakeDeps({ client }));
+
+    expect(result).toMatchObject({ created: 1, own: 0 });
+    expect(await Bill.countDocuments()).toBe(1);
+  });
+
   it('finds a PDF nested in multipart and stores what it said', async (ctx) => {
     if (mongoose.connection.readyState !== 1) ctx.skip();
     const { client, fetched } = gmailWith([{ id: 'm1', fileName: 'rechnung.pdf', bytes: Buffer.from('%PDF-1.4 x') }]);

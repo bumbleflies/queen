@@ -11,6 +11,7 @@ import {
   displayNameFromHeader,
   fetchPdfAttachments,
   headerValue,
+  isQueenMail,
   listBillMessages,
   sendMail,
   type GmailClientLike,
@@ -70,6 +71,8 @@ export interface BillIntakeResult {
   noText: number;
   /** Bills that could not be filed or read; a `failed` bill is retried next run. */
   failed: number;
+  /** Mail queen sent itself (`X-Queen-Mail`): never a bill, never answered. */
+  own: number;
   errors: string[];
   /** Confirmation replies posted, one per mail that produced a bill. */
   notified: number;
@@ -113,13 +116,16 @@ export async function runBillIntake(deps: BillIntakeDeps): Promise<BillIntakeRes
     skipped: 0,
     noText: 0,
     failed: 0,
+    own: 0,
     errors: [],
     notified: 0,
     notifyErrors: [],
   };
 
   const messages = await listBillMessages(deps.gmail, {
-    query: `has:attachment newer_than:${BILL_QUERY_DAYS}d`,
+    // Only mail addressed to the bills mailbox: the same Google credential also
+    // reads `expenses@`, and a founder's private receipt is not a vendor bill.
+    query: `to:${deps.mailbox} has:attachment newer_than:${BILL_QUERY_DAYS}d`,
     maxResults: deps.maxMessages ?? 25,
   });
   result.messages = messages.length;
@@ -131,6 +137,13 @@ export async function runBillIntake(deps: BillIntakeDeps): Promise<BillIntakeRes
     } catch (err) {
       result.failed += 1;
       result.errors.push(`Nachricht ${id}: ${message(err)}`);
+      continue;
+    }
+
+    // Queen's own confirmations are never a bill: the intake must not answer
+    // itself, and none of its mail may enter the list.
+    if (isQueenMail(msg)) {
+      result.own += 1;
       continue;
     }
 

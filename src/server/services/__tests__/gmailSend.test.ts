@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRawMail, sendMail } from '../GmailService';
+import { buildRawMail, isQueenMail, sendMail, type GmailMessage } from '../GmailService';
 
 function headersOf(raw: string): string[] {
   return raw.split('\r\n\r\n')[0].split('\r\n');
@@ -23,6 +23,9 @@ describe('buildRawMail', () => {
     expect(headers).toContain('Content-Transfer-Encoding: base64');
     expect(headers.some((h) => h.startsWith('Date: '))).toBe(true);
     expect(headers.some((h) => h.startsWith('Message-ID: <'))).toBe(true);
+    // The intake can recognise (and refuse) its own mail.
+    expect(headers).toContain('X-Queen-Mail: 1');
+    expect(headers).toContain('Auto-Submitted: auto-generated');
     // Omitted on purpose: Gmail rejects a From that is not the authenticated account or an alias.
     expect(headers.some((h) => h.startsWith('From: '))).toBe(false);
     // Base64 body decodes back to the exact text, umlauts included.
@@ -60,6 +63,7 @@ describe('buildRawMail', () => {
       references: '<CAF-123@mail.gmail.com>',
     });
     const headers = headersOf(reply);
+    expect(headers).toContain('Auto-Submitted: auto-replied');
     expect(headers).toContain('In-Reply-To: <CAF-123@mail.gmail.com>');
     expect(headers).toContain('References: <CAF-123@mail.gmail.com>');
     // Still no From: Gmail fills in the credential's own account.
@@ -68,6 +72,24 @@ describe('buildRawMail', () => {
     const plain = headersOf(buildRawMail({ to: 'bills@bumbleflies.de', subject: 'x', text: 'y' }));
     expect(plain.some((h) => h.startsWith('In-Reply-To: '))).toBe(false);
     expect(plain.some((h) => h.startsWith('References: '))).toBe(false);
+  });
+});
+
+describe('isQueenMail', () => {
+  function withHeader(name: string, value: string): GmailMessage {
+    return { payload: { headers: [{ name, value }] } };
+  }
+
+  it('recognises a message queen wrote, whatever the header case', () => {
+    expect(isQueenMail(withHeader('X-Queen-Mail', '1'))).toBe(true);
+    expect(isQueenMail(withHeader('x-queen-mail', '1'))).toBe(true);
+  });
+
+  it('does not mistake a human or a vendor’s automated mail for queen’s own', () => {
+    expect(isQueenMail(withHeader('Subject', 'Ihre Rechnung'))).toBe(false);
+    // Transactional vendor mail may set Auto-Submitted and still be an invoice.
+    expect(isQueenMail(withHeader('Auto-Submitted', 'auto-generated'))).toBe(false);
+    expect(isQueenMail({ payload: { headers: null } })).toBe(false);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   addressFromHeader,
   fetchPdfAttachments,
   headerValue,
+  isQueenMail,
   listBillMessages,
   sendMail,
   type GmailClientLike,
@@ -66,6 +67,8 @@ export interface ExpenseIntakeResult {
   noText: number;
   /** Attachments that could not be read or filed; retried next run. */
   failed: number;
+  /** Mail queen sent itself (`X-Queen-Mail`): never a claim, never answered. */
+  own: number;
   errors: string[];
   /** Confirmation replies posted, one per mail that produced a claim. */
   notified: number;
@@ -175,6 +178,7 @@ export async function runExpenseIntake(deps: ExpenseIntakeDeps): Promise<Expense
     skipped: 0,
     noText: 0,
     failed: 0,
+    own: 0,
     errors: [],
     notified: 0,
     notifyErrors: [],
@@ -213,6 +217,13 @@ export async function runExpenseIntake(deps: ExpenseIntakeDeps): Promise<Expense
     } catch (err) {
       result.failed += 1;
       result.errors.push(`Nachricht ${id}: ${message(err)}`);
+      continue;
+    }
+
+    // A claim is a receipt a human forwarded. Queen's own confirmation must
+    // never become a claim or be answered again.
+    if (isQueenMail(msg)) {
+      result.own += 1;
       continue;
     }
 

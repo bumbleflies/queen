@@ -26,6 +26,8 @@ export interface FakeMail {
   /** The `Message-ID` header the reply threads on. */
   messageId?: string;
   threadId?: string;
+  /** Extra headers, e.g. `X-Queen-Mail: 1` for a message queen sent itself. */
+  headers?: { name: string; value: string }[];
 }
 
 /**
@@ -62,6 +64,7 @@ export function gmailThread(mails: FakeMail[], opts: { inline?: boolean } = {}) 
           { name: 'From', value: mail.from ?? '"Hetzner Online GmbH" <billing@hetzner.com>' },
           { name: 'Subject', value: mail.subject ?? 'Ihre Rechnung' },
           { name: 'Message-ID', value: mail.messageId ?? `<${mail.id}@mail.example>` },
+          ...(mail.headers ?? []),
         ],
         parts: [
           {

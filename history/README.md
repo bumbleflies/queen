@@ -39,3 +39,4 @@ The plans in `docs/plans/` say what was intended. These logs say what actually s
 | 2026-11-26 | [Claim review feedback and compact actions](2026-11-26_claim-review-feedback.md) | pending |
 | 2026-11-26 | [Receipt review: parser, preview, menu, account hint](2026-11-26_receipt-review-fixes.md) | pending |
 | 2026-11-26 | [Receipt preview embedded where decisions happen](2026-11-26_embedded-previews.md) | pending |
+| 2026-12-02 | [Each intake reads only its own mailbox; never its own mail](2026-12-02_intake-mailbox-own-mail-guard.md) | pending |
