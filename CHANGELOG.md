@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.9](https://github.com/bumbleflies/queen/compare/queen-v0.39.8...queen-v0.39.9) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency ioredis to v6.1.1 ([#446](https://github.com/bumbleflies/queen/issues/446)) ([b31d4f2](https://github.com/bumbleflies/queen/commit/b31d4f230a3e60f73ca20682ed89086e49870325))
+* **deps:** update dependency nodemailer to v10.6.3 ([#447](https://github.com/bumbleflies/queen/issues/447)) ([b7dbde6](https://github.com/bumbleflies/queen/commit/b7dbde60678be2cbc28248ce12e64311ed255fdf))
+
 ## [0.39.8](https://github.com/bumbleflies/queen/compare/queen-v0.39.7...queen-v0.39.8) (2026-12-02)
 
 
