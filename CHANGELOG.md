@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.39.8](https://github.com/bumbleflies/queen/compare/queen-v0.39.7...queen-v0.39.8) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @testing-library/user-event to v14.6.14 ([#444](https://github.com/bumbleflies/queen/issues/444)) ([6984305](https://github.com/bumbleflies/queen/commit/6984305e6d0c61673eebaab2da8cadcf00e266fd))
+* **deps:** update dependency @vitejs/plugin-react to v6.3.1 ([#445](https://github.com/bumbleflies/queen/issues/445)) ([41d0703](https://github.com/bumbleflies/queen/commit/41d07030323b9078b2a8fef3eb4f3db27f95b80b))
+* **intake:** read only the own mailbox and never ingest queen's own mail ([#442](https://github.com/bumbleflies/queen/issues/442)) ([43ec76e](https://github.com/bumbleflies/queen/commit/43ec76ef0bb4b39ab7d1bd326a2039ec0abc8a6c))
+
 ## [0.39.7](https://github.com/bumbleflies/queen/compare/queen-v0.39.6...queen-v0.39.7) (2026-12-01)
 
 
