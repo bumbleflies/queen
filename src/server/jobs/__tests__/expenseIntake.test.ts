@@ -242,6 +242,22 @@ describe('runExpenseIntake', () => {
     await runExpenseIntake(deps({ gmail: { users: { messages: { list, get: vi.fn() } } } as unknown as GmailClientLike }));
     expect(list.mock.calls[0][0].q).toContain('to:expenses@bumbleflies.de');
   });
+
+  it('never ingests the confirmation reply queen sent itself', async (ctx) => {
+    skipIfNoDb(ctx);
+    const { client } = mail({
+      subject: 'Re: Spesen',
+      headers: [{ name: 'X-Queen-Mail', value: '1' }],
+    });
+    const replies: unknown[] = [];
+    const result = await runExpenseIntake(
+      deps({ gmail: client, sendReply: async (outgoing) => { replies.push(outgoing); return 'sent'; } }),
+    );
+
+    expect(result).toMatchObject({ messages: 1, attachments: 0, created: 0, own: 1, notified: 0 });
+    expect(replies).toEqual([]);
+    expect(await ExpenseClaim.countDocuments()).toBe(0);
+  });
 });
 
 describe('expenseMailbox', () => {

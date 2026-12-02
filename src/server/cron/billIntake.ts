@@ -17,7 +17,7 @@ async function expensePass(): Promise<void> {
     console.log(
       `Expense intake done: messages=${result.messages} attachments=${result.attachments} ` +
         `created=${result.created} skipped=${result.skipped} noText=${result.noText} failed=${result.failed} ` +
-        `notified=${result.notified}`,
+        `own=${result.own} notified=${result.notified}`,
     );
     for (const error of result.errors) console.warn(`Expense intake: ${error}`);
     if (result.failed > 0) process.exitCode = 1;
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     console.log(
       `Bill intake done: messages=${result.messages} attachments=${result.attachments} ` +
         `created=${result.created} skipped=${result.skipped} noText=${result.noText} failed=${result.failed} ` +
-        `notified=${result.notified}`,
+        `own=${result.own} notified=${result.notified}`,
     );
     for (const error of result.errors) console.warn(`Bill intake: ${error}`);
     if (result.failed > 0) process.exitCode = 1;

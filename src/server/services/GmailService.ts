@@ -144,6 +144,19 @@ export function addressFromHeader(from: string): string {
   return /@/.test(address) ? address.toLowerCase() : '';
 }
 
+/**
+ * Header every mail queen sends carries, so its own intake can tell its
+ * confirmation apart from a vendor mail. Deliberately queen-specific: a vendor's
+ * transactional mail may also set RFC 3834 `Auto-Submitted`, and such a mail can
+ * still be a real invoice.
+ */
+export const QUEEN_MAIL_HEADER = 'X-Queen-Mail';
+
+/** True when queen wrote this message itself (see `QUEEN_MAIL_HEADER`). */
+export function isQueenMail(message: GmailMessage): boolean {
+  return headerValue(message, QUEEN_MAIL_HEADER).trim() !== '';
+}
+
 export interface BillMessage {
   id: string;
 }
@@ -212,6 +225,11 @@ export function buildRawMail(mail: OutgoingMail): string {
     `Subject: ${encodeHeader(mail.subject)}`,
     `Date: ${date.toUTCString()}`,
     `Message-ID: ${messageId}`,
+    // The intake refuses any message carrying this marker (`isQueenMail`).
+    `${QUEEN_MAIL_HEADER}: 1`,
+    // RFC 3834 hygiene: every mail is machine-written, a threaded answer is an
+    // automatic reply. (Not used for the guard: vendors set it too.)
+    `Auto-Submitted: ${mail.inReplyTo ? 'auto-replied' : 'auto-generated'}`,
     ...(mail.inReplyTo ? [`In-Reply-To: ${mail.inReplyTo}`] : []),
     ...(mail.references ? [`References: ${mail.references}`] : []),
     'MIME-Version: 1.0',
