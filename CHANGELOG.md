@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.11](https://github.com/bumbleflies/queen/compare/queen-v0.39.10...queen-v0.39.11) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongoose to v9.13.2 ([#454](https://github.com/bumbleflies/queen/issues/454)) ([faa2b5a](https://github.com/bumbleflies/queen/commit/faa2b5ad8a7aeec4959dedafb2f3f5251f48464f))
+
 ## [0.39.10](https://github.com/bumbleflies/queen/compare/queen-v0.39.9...queen-v0.39.10) (2026-12-02)
 
 
