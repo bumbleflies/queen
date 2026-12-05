@@ -1,0 +1,62 @@
+name: queen
+
+services:
+  queen:
+    # bumbleflies finance & ops app. Split out of the finance project (S6).
+    image: bumblecode/queen:latest
+    container_name: ${COMPOSE_PROJECT_NAME}.queen
+    restart: unless-stopped
+    env_file:
+      - .env
+      - queen.env
+    networks:
+      - proxy
+      - finance_backend
+      # Mongo: db-business.mongo (WP-9). Redis stays on shared_backend
+      # (Bull queue, db 1) — shared.redis is not a database of record.
+      - db_business_backend
+      - shared_backend
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${SERVICE_NAME}.rule=Host(`${SERVICE_HOST}`)
+      - traefik.http.routers.${SERVICE_NAME}.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.${SERVICE_NAME}.tls=${TRAEFIK_TLS:-true}
+      - traefik.http.routers.${SERVICE_NAME}.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencryptdnsresolver}
+      - traefik.http.services.${SERVICE_NAME}.loadbalancer.server.port=3000
+      # dev scope: 5-min poll so queen releases roll out promptly (prod scope polls 2h)
+      - com.centurylinklabs.watchtower.scope=dev
+      - ofelia.enabled=true
+      - ofelia.job-exec.daily-reconcile.schedule=0 30 7 * * *
+      - ofelia.job-exec.daily-reconcile.command=node dist/src/server/cron/reconcile.js
+      # Reads the bills@ mailbox, files each invoice PDF into the receipts
+      # folder and stores a Bill; never books. Idempotent per message/attachment
+      # and per content hash, so hourly is one Gmail list call and files
+      # nothing twice — and the 07:00 pass still precedes the reconcile, so the
+      # filings are there when the receipt reader runs.
+      # Ofelia schedules are 6 fields, seconds first: 0 0 * * * * = minute 0 of
+      # every hour. TEMPORARILY DISABLED 2026-11-24: the shared admin account is
+      # still throttled; park at Jan 1 00:00 so no hourly run pokes the quota.
+      - ofelia.job-exec.bill-intake.schedule=0 0 0 1 1 *
+      - ofelia.job-exec.bill-intake.command=node dist/src/server/cron/billIntake.js
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+networks:
+  proxy:
+    external: true
+  # The finance project's internal network (Firefly). Queen reaches
+  # http://finance.firefly:8080 over it; the network stays owned by finance.
+  finance_backend:
+    name: finance_backend
+    external: true
+  # Owned by the business DB tier (WP-9) for queen's mongod. Deploy db-business FIRST.
+  db_business_backend:
+    name: db_business_backend
+    external: true
+  # Owned by the shared project (redis; Bull queue db 1) — deploy shared FIRST.
+  shared_backend:
+    name: shared_backend
+    external: true
