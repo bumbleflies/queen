@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.16](https://github.com/bumbleflies/queen/compare/queen-v0.39.15...queen-v0.39.16) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to v5.108.5 ([#465](https://github.com/bumbleflies/queen/issues/465)) ([856436c](https://github.com/bumbleflies/queen/commit/856436ce4a732c45a828f94b290be5d84bf9700f))
+
 ## [0.39.15](https://github.com/bumbleflies/queen/compare/queen-v0.39.14...queen-v0.39.15) (2026-12-05)
 
 
