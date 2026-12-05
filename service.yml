@@ -1,0 +1,8 @@
+---
+compose:
+  pull: missing
+env:
+  - {src: env/.env.j2, dest: .env}
+  - {src: env/queen.env.j2, dest: queen.env}
+service_host: "{{ queen_service_host | default('queen.bumbleflies.de') }}"
+requires_networks: [proxy, finance_backend, db_business_backend, shared_backend]
