@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.21](https://github.com/bumbleflies/queen/compare/queen-v0.39.20...queen-v0.39.21) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** update dependency oxlint to v1.97.0 ([#480](https://github.com/bumbleflies/queen/issues/480)) ([4cc6a93](https://github.com/bumbleflies/queen/commit/4cc6a9310fc241fe5b60d46b0ef03eb6a8d2a751))
+* **deps:** update trpc monorepo to v11.36.7 ([#477](https://github.com/bumbleflies/queen/issues/477)) ([9958dca](https://github.com/bumbleflies/queen/commit/9958dcaf728c739d704c277967b99f43a19c8dce))
+
 ## [0.39.20](https://github.com/bumbleflies/queen/compare/queen-v0.39.19...queen-v0.39.20) (2026-12-06)
 
 
