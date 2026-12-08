@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.26](https://github.com/bumbleflies/queen/compare/queen-v0.39.25...queen-v0.39.26) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongodb-memory-server to v11.5.0 ([#492](https://github.com/bumbleflies/queen/issues/492)) ([a646791](https://github.com/bumbleflies/queen/commit/a6467916a7dbfb1246851a27f7d181708a5e3a6d))
+* **deps:** update trpc monorepo to v11.36.8 ([#491](https://github.com/bumbleflies/queen/issues/491)) ([43fc68f](https://github.com/bumbleflies/queen/commit/43fc68fb9ba1b07a506752ab786c25bcc18cb5ea))
+
 ## [0.39.25](https://github.com/bumbleflies/queen/compare/queen-v0.39.24...queen-v0.39.25) (2026-12-08)
 
 
