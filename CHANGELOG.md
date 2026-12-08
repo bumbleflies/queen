@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.24](https://github.com/bumbleflies/queen/compare/queen-v0.39.23...queen-v0.39.24) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongoose to v9.13.3 ([#487](https://github.com/bumbleflies/queen/issues/487)) ([36c96c9](https://github.com/bumbleflies/queen/commit/36c96c9665d5b8a5d232926ce02c3c2ac5f51fab))
+* **deps:** update dependency nodemailer to v10.6.5 ([#488](https://github.com/bumbleflies/queen/issues/488)) ([50603f0](https://github.com/bumbleflies/queen/commit/50603f09d4f94f5528bdcd133dcb7891e527358f))
+
 ## [0.39.23](https://github.com/bumbleflies/queen/compare/queen-v0.39.22...queen-v0.39.23) (2026-12-08)
 
 
