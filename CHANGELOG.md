@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.22](https://github.com/bumbleflies/queen/compare/queen-v0.39.21...queen-v0.39.22) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency google-auth-library to v11.4.0 ([#481](https://github.com/bumbleflies/queen/issues/481)) ([be378f5](https://github.com/bumbleflies/queen/commit/be378f5bd452fa5ba3867d7a6d304218e2bf97cf))
+
 ## [0.39.21](https://github.com/bumbleflies/queen/compare/queen-v0.39.20...queen-v0.39.21) (2026-12-07)
 
 
