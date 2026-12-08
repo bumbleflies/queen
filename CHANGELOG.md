@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.25](https://github.com/bumbleflies/queen/compare/queen-v0.39.24...queen-v0.39.25) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency googleapis to v191 ([#458](https://github.com/bumbleflies/queen/issues/458)) ([611ddb0](https://github.com/bumbleflies/queen/commit/611ddb0ebb6eabeca8055947b8675f2a910a4137))
+* **deps:** update dependency unpdf to v3 ([#478](https://github.com/bumbleflies/queen/issues/478)) ([141a380](https://github.com/bumbleflies/queen/commit/141a3803424089ecfd7ef3a9e52a31fee39c2fb5))
+
 ## [0.39.24](https://github.com/bumbleflies/queen/compare/queen-v0.39.23...queen-v0.39.24) (2026-12-08)
 
 
