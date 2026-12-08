@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.23](https://github.com/bumbleflies/queen/compare/queen-v0.39.22...queen-v0.39.23) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to v5.108.7 ([#483](https://github.com/bumbleflies/queen/issues/483)) ([80005e3](https://github.com/bumbleflies/queen/commit/80005e38f869221de050574f12f3f85780feb5b4))
+* **deps:** update dependency vite to v8.4.2 ([#484](https://github.com/bumbleflies/queen/issues/484)) ([42f5594](https://github.com/bumbleflies/queen/commit/42f559478b8674bf57deb25662ca6339fdcedd26))
+
 ## [0.39.22](https://github.com/bumbleflies/queen/compare/queen-v0.39.21...queen-v0.39.22) (2026-12-08)
 
 
