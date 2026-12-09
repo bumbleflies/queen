@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.27](https://github.com/bumbleflies/queen/compare/queen-v0.39.26...queen-v0.39.27) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongodb-memory-server to v12 ([#495](https://github.com/bumbleflies/queen/issues/495)) ([865a0bd](https://github.com/bumbleflies/queen/commit/865a0bda2cd7694669bad81ff3265ec1a631d859))
+
 ## [0.39.26](https://github.com/bumbleflies/queen/compare/queen-v0.39.25...queen-v0.39.26) (2026-12-08)
 
 
