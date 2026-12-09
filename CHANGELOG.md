@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.28](https://github.com/bumbleflies/queen/compare/queen-v0.39.27...queen-v0.39.28) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency googleapis to v191 ([#494](https://github.com/bumbleflies/queen/issues/494)) ([6ed2e07](https://github.com/bumbleflies/queen/commit/6ed2e07331b3e48daffc580dc81ac501fd7d2096))
+
 ## [0.39.27](https://github.com/bumbleflies/queen/compare/queen-v0.39.26...queen-v0.39.27) (2026-12-09)
 
 
