@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.32](https://github.com/bumbleflies/queen/compare/queen-v0.39.31...queen-v0.39.32) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency express-rate-limit to v8.7.6 ([#506](https://github.com/bumbleflies/queen/issues/506)) ([07ddc80](https://github.com/bumbleflies/queen/commit/07ddc806f5a032dbac727c63f9d0201fabe33370))
+
 ## [0.39.31](https://github.com/bumbleflies/queen/compare/queen-v0.39.30...queen-v0.39.31) (2026-12-10)
 
 
