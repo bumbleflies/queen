@@ -6,6 +6,7 @@ import { isAdmin, parseBearerToken, signToken, verifyToken, assertSessionValid, 
 import { userRoleSchema } from '../../shared/schemas/user';
 import type { JwtPayload } from '../../shared/types';
 import { hashInviteToken } from '../lib/inviteToken';
+import { authLimiter } from '../lib/rateLimit';
 
 export const AUTH_COOKIE = 'queen_token';
 
@@ -171,6 +172,9 @@ export function requireAdmin(_req: Request, res: Response, next: NextFunction): 
 
 export function createAuthRouter() {
   const router = Router();
+  // Every auth route can mint a session or hit the user collection; one limiter
+  // in front of the router covers the whole surface.
+  router.use(authLimiter);
 
   /** Remember where the user wanted to go before the round trip to Google. */
   router.get('/google', (req: Request, res: Response, next: NextFunction) => {
