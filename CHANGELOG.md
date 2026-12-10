@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.30](https://github.com/bumbleflies/queen/compare/queen-v0.39.29...queen-v0.39.30) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency nodemailer to v10.6.6 ([#502](https://github.com/bumbleflies/queen/issues/502)) ([e47be10](https://github.com/bumbleflies/queen/commit/e47be1041fe64c76025e95c728536faa415b6a64))
+* **deps:** update trpc monorepo to v11.36.9 ([#503](https://github.com/bumbleflies/queen/issues/503)) ([241f2b4](https://github.com/bumbleflies/queen/commit/241f2b453ed2752f94d2d10777cc57ea2e6d0bc2))
+
 ## [0.39.29](https://github.com/bumbleflies/queen/compare/queen-v0.39.28...queen-v0.39.29) (2026-12-09)
 
 
