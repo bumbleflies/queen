@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.31](https://github.com/bumbleflies/queen/compare/queen-v0.39.30...queen-v0.39.31) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @testing-library/user-event to v14.6.15 ([#505](https://github.com/bumbleflies/queen/issues/505)) ([086931f](https://github.com/bumbleflies/queen/commit/086931f45e1626337ee18d1a123931aeb3b32e35))
+
 ## [0.39.30](https://github.com/bumbleflies/queen/compare/queen-v0.39.29...queen-v0.39.30) (2026-12-10)
 
 
