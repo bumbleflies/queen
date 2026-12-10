@@ -3,6 +3,9 @@ name: PR Tests (Reusable)
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   pr-tests:
     runs-on: ubuntu-latest
