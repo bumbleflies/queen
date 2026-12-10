@@ -8,6 +8,7 @@ import { appRouter, buildContext } from './trpc';
 import { AUTH_COOKIE, createAuthRouter, initPassport, requireAuth } from './routes/auth';
 import { getJwtSecret } from './services/AuthService';
 import { exportInvoicesCsv } from './routes/exportInvoices';
+import { exportLimiter, pageLimiter } from './lib/rateLimit';
 
 initPassport();
 
@@ -16,6 +17,9 @@ export function createApp() {
   // the per-request error and every authed route would 401 silently.
   getJwtSecret();
   const app = express();
+  // One proxy hop in front (Traefik): without this the rate limiters would key
+  // every request on the proxy's IP instead of the client's.
+  app.set('trust proxy', 1);
 
   app.use(express.json());
   app.use(cookieParser());
@@ -25,7 +29,7 @@ export function createApp() {
 
   app.use('/auth', createAuthRouter());
 
-  app.get('/api/export/invoices.csv', requireAuth, exportInvoicesCsv);
+  app.get('/api/export/invoices.csv', exportLimiter, requireAuth, exportInvoicesCsv);
 
   app.use(
     '/trpc',
@@ -44,7 +48,7 @@ export function createApp() {
   if (process.env.NODE_ENV === 'production') {
     const clientDir = path.join(__dirname, '../..');
     app.use(express.static(clientDir));
-    app.get('/*splat', (req, res, next) => {
+    app.get('/*splat', pageLimiter, (req, res, next) => {
       if (req.url.startsWith('/trpc') || req.url.startsWith('/auth')) {
         return next();
       }

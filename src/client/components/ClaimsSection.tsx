@@ -45,7 +45,10 @@ interface ClaimRow {
 
 /** `"Test Person" <tp@example.org>` → `Test Person`. */
 function senderName(from: string): string {
-  const name = from.replace(/<[^>]*>/g, '').replace(/["']/g, '').trim();
+  // A From header is plain text (`Display Name <address>`), not HTML: keep the
+  // part before the trailing address instead of stripping tags with a regex.
+  const address = from.match(/<[^>]*>\s*$/);
+  const name = (address ? from.slice(0, address.index) : from).replace(/["']/g, '').trim();
   return name || from;
 }
 

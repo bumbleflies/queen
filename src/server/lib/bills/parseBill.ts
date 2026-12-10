@@ -224,9 +224,11 @@ function findIban(text: string): string {
 }
 
 function cleanVendorName(value: string): string {
-  // `"Hetzner Online GmbH" <billing@hetzner.com>` → `Hetzner Online GmbH`
-  return value
-    .replace(/<[^>]*>/g, '')
+  // `"Hetzner Online GmbH" <billing@hetzner.com>` → `Hetzner Online GmbH`.
+  // A sender line is plain text, not HTML: take the part before the trailing
+  // address instead of stripping tags with a regex.
+  const address = value.match(/<[^>]*>\s*$/);
+  return (address ? value.slice(0, address.index) : value)
     .replace(/["']/g, '')
     // German sender lines read "Hetzner Online GmbH • Industriestr. 25 • 91710 Ort":
     // the company is the part before the first bullet, the rest is its address.

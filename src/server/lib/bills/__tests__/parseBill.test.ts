@@ -165,6 +165,12 @@ describe('parseBillText', () => {
     expect(parseBillText('Summe brutto 10,00 EUR', { fromName: 'ACME Versand' }).vendorName).toBe('ACME Versand');
   });
 
+  it('reads the sender name out of a From header without its address', () => {
+    expect(parseBillText('Summe brutto 10,00 EUR', { fromName: '"Hetzner Online GmbH" <billing@hetzner.com>' }).vendorName).toBe(
+      'Hetzner Online GmbH',
+    );
+  });
+
   it('parses a forwarded Bundesanzeiger invoice (letterhead, header number, value-before-label gross)', () => {
     // Forwarded mail: the sender is the forwarder, not the vendor. The vendor
     // is the letterhead, the invoice number lives in the `#####...~no~...~`
