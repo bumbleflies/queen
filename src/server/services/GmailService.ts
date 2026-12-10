@@ -131,10 +131,15 @@ export function headerValue(message: GmailMessage, name: string): string {
 
 /** `"Hetzner Online GmbH" <billing@hetzner.com>` → `Hetzner Online GmbH`. */
 export function displayNameFromHeader(from: string): string {
-  const name = from.replace(/<[^>]*>/g, '').replace(/["']/g, '').replace(/\s+/g, ' ').trim();
+  // A From header is plain text (`Display Name <address>`), not HTML: take the
+  // part before the trailing address instead of stripping tags with a regex.
+  const address = from.match(/<([^>]+)>\s*$/);
+  const name = (address ? from.slice(0, address.index) : from)
+    .replace(/["']/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (name) return name;
-  const address = from.match(/<([^>]+)>/)?.[1] ?? from;
-  return address.split('@')[0] ?? '';
+  return (address?.[1] ?? from).split('@')[0] ?? '';
 }
 
 /** `"Test Person" <tp@example.org>` → `tp@example.org`; '' when the header holds no address. */
