@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.37](https://github.com/bumbleflies/queen/compare/queen-v0.39.36...queen-v0.39.37) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency unpdf to v3.1.0 ([#518](https://github.com/bumbleflies/queen/issues/518)) ([1343b2d](https://github.com/bumbleflies/queen/commit/1343b2d4d51a65c2f93127505c9c8fc3b5eef0c9))
+* **deps:** update trpc monorepo to v11.36.14 ([#517](https://github.com/bumbleflies/queen/issues/517)) ([4e0404d](https://github.com/bumbleflies/queen/commit/4e0404d8a81a342b65e1000b58d0315db6113f3f))
+
 ## [0.39.36](https://github.com/bumbleflies/queen/compare/queen-v0.39.35...queen-v0.39.36) (2026-12-12)
 
 
