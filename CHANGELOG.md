@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.41](https://github.com/bumbleflies/queen/compare/queen-v0.39.40...queen-v0.39.41) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update trpc monorepo to v11.36.14 ([#523](https://github.com/bumbleflies/queen/issues/523)) ([eeb413a](https://github.com/bumbleflies/queen/commit/eeb413a979f1cf68144fac0e8baee54f8f34d901))
+
 ## [0.39.40](https://github.com/bumbleflies/queen/compare/queen-v0.39.39...queen-v0.39.40) (2026-12-13)
 
 
