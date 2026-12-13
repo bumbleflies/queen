@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.39](https://github.com/bumbleflies/queen/compare/queen-v0.39.38...queen-v0.39.39) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jsdom to v31.3.0 ([#524](https://github.com/bumbleflies/queen/issues/524)) ([d7f5700](https://github.com/bumbleflies/queen/commit/d7f57004262e8709c6872b40085d44c81e14ed2d))
+
 ## [0.39.38](https://github.com/bumbleflies/queen/compare/queen-v0.39.37...queen-v0.39.38) (2026-12-13)
 
 
