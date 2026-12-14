@@ -34,9 +34,13 @@ services:
       # nothing twice — and the 07:00 pass still precedes the reconcile, so the
       # filings are there when the receipt reader runs.
       # Ofelia schedules are 6 fields, seconds first: 0 0 * * * * = minute 0 of
-      # every hour. TEMPORARILY DISABLED 2026-11-24: the shared admin account is
-      # still throttled; park at Jan 1 00:00 so no hourly run pokes the quota.
-      - ofelia.job-exec.bill-intake.schedule=0 0 0 1 1 *
+      # every hour. The job also runs the expense pass (expenses@). It was
+      # parked at Jan 1 00:00 on 2026-11-24 while the shared admin account was
+      # throttled; re-enabled 2026-12-14 once `users.getProfile` answered again
+      # (see servyy-container history/2026-11-24_queen-bill-intake-rate-limit.md).
+      # NOTE: Ofelia reads labels only at startup — restart portainer.ofelia
+      # after changing this.
+      - ofelia.job-exec.bill-intake.schedule=0 0 * * * *
       - ofelia.job-exec.bill-intake.command=node dist/src/server/cron/billIntake.js
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/health"]
