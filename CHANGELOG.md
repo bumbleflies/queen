@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.43](https://github.com/bumbleflies/queen/compare/queen-v0.39.42...queen-v0.39.43) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @trpc/react-query to v11.36.14 ([#532](https://github.com/bumbleflies/queen/issues/532)) ([8fe81a8](https://github.com/bumbleflies/queen/commit/8fe81a8c6c2258184921f23cfda520e5841a9e72))
+
 ## [0.39.42](https://github.com/bumbleflies/queen/compare/queen-v0.39.41...queen-v0.39.42) (2026-12-14)
 
 
