@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.44](https://github.com/bumbleflies/queen/compare/queen-v0.39.43...queen-v0.39.44) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vite to v8.4.3 ([#535](https://github.com/bumbleflies/queen/issues/535)) ([ed437ae](https://github.com/bumbleflies/queen/commit/ed437ae2fa5d1692456785e421298ff1bf0daead))
+
 ## [0.39.43](https://github.com/bumbleflies/queen/compare/queen-v0.39.42...queen-v0.39.43) (2026-12-14)
 
 
