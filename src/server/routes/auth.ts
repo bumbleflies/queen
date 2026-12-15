@@ -116,19 +116,24 @@ function profileEmail(profile: GoogleProfile): string | undefined {
   return profile.emails?.[0]?.value?.toLowerCase();
 }
 
-async function upsertUserFromProfile(profile: GoogleProfile, refreshToken?: string) {
+export async function upsertUserFromProfile(profile: GoogleProfile, refreshToken?: string) {
   const email = profileEmail(profile);
   if (!email) {
     throw new Error('no email on google profile');
   }
-  const role = isAdmin(email) ? 'admin' : 'user';
+  const now = new Date();
   const existing = await User.findOne({ $or: [{ googleId: profile.id }, { email }] });
   if (existing) {
+    // `ADMIN_EMAILS` can grant admin, but a sign-in must never demote a role an
+    // admin set in the UI (users.setRole) back to `user`.
+    const storedRole = existing.get('role') === 'admin' ? 'admin' : 'user';
+    const role = isAdmin(email) ? 'admin' : storedRole;
     existing.set({
       googleId: profile.id,
       email,
       name: profile.displayName ?? existing.get('name'),
       role,
+      lastLoginAt: now,
       ...(refreshToken ? { refreshToken } : {}),
     });
     await existing.save();
@@ -137,8 +142,9 @@ async function upsertUserFromProfile(profile: GoogleProfile, refreshToken?: stri
   return User.create({
     email,
     name: profile.displayName,
-    role,
+    role: isAdmin(email) ? 'admin' : 'user',
     googleId: profile.id,
+    lastLoginAt: now,
     ...(refreshToken ? { refreshToken } : {}),
   });
 }
