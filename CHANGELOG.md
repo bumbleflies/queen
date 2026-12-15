@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.47](https://github.com/bumbleflies/queen/compare/queen-v0.39.46...queen-v0.39.47) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency google-auth-library to v11.4.1 ([#543](https://github.com/bumbleflies/queen/issues/543)) ([20f2cc5](https://github.com/bumbleflies/queen/commit/20f2cc51464c9b82d3695c6a91c092c4f96d958c))
+* **deps:** update dependency mongoose to v9.13.5 ([#544](https://github.com/bumbleflies/queen/issues/544)) ([3999b2f](https://github.com/bumbleflies/queen/commit/3999b2ff5e75421762477052e76843c4f1a195bc))
+
 ## [0.39.46](https://github.com/bumbleflies/queen/compare/queen-v0.39.45...queen-v0.39.46) (2026-12-15)
 
 
