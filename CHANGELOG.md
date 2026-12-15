@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.48](https://github.com/bumbleflies/queen/compare/queen-v0.39.47...queen-v0.39.48) (2026-12-15)
+
+
+### Bug Fixes
+
+* **auth:** keep UI-set admin role and stamp lastLoginAt on Google sign-in ([371a7d9](https://github.com/bumbleflies/queen/commit/371a7d98b95ea79eb852b0545fe9c7433386ef3c))
+* **auth:** keep UI-set admin role and stamp lastLoginAt on Google sign-in ([57a8652](https://github.com/bumbleflies/queen/commit/57a86524ef775acd90d7c5b7b53364a4f8ec8f23))
+
 ## [0.39.47](https://github.com/bumbleflies/queen/compare/queen-v0.39.46...queen-v0.39.47) (2026-12-15)
 
 
