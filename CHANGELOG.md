@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.51](https://github.com/bumbleflies/queen/compare/queen-v0.39.50...queen-v0.39.51) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency oxlint to v1.98.0 ([#555](https://github.com/bumbleflies/queen/issues/555)) ([911eb48](https://github.com/bumbleflies/queen/commit/911eb488ca62563c24dd8e2ea3598c54d09af788))
+* **deps:** update dependency react-router-dom to v7.18.8 ([#554](https://github.com/bumbleflies/queen/issues/554)) ([4a90eac](https://github.com/bumbleflies/queen/commit/4a90eac68ae994b5f7622c01530a531503aa44eb))
+
 ## [0.39.50](https://github.com/bumbleflies/queen/compare/queen-v0.39.49...queen-v0.39.50) (2026-12-16)
 
 
