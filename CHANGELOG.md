@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.49](https://github.com/bumbleflies/queen/compare/queen-v0.39.48...queen-v0.39.49) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongoose to v9.13.6 ([#548](https://github.com/bumbleflies/queen/issues/548)) ([16442ad](https://github.com/bumbleflies/queen/commit/16442ad1f351c8d19c0f9ba3b6d14373dec78881))
+* **deps:** update dependency vite to v8.4.4 ([#549](https://github.com/bumbleflies/queen/issues/549)) ([0170250](https://github.com/bumbleflies/queen/commit/0170250d8536fdcb1bfcf5752c3c2ca1ed188880))
+
 ## [0.39.48](https://github.com/bumbleflies/queen/compare/queen-v0.39.47...queen-v0.39.48) (2026-12-15)
 
 
