@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.50](https://github.com/bumbleflies/queen/compare/queen-v0.39.49...queen-v0.39.50) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @hookform/resolvers to v7.0.21 ([#551](https://github.com/bumbleflies/queen/issues/551)) ([407b096](https://github.com/bumbleflies/queen/commit/407b096cbfec259a3ac4e89b8b4bb07e52089c7b))
+* **deps:** update dependency ioredis to v6.2.0 ([#552](https://github.com/bumbleflies/queen/issues/552)) ([de06de3](https://github.com/bumbleflies/queen/commit/de06de35e6cf6e5fb930bf84930d226a086dd766))
+
 ## [0.39.49](https://github.com/bumbleflies/queen/compare/queen-v0.39.48...queen-v0.39.49) (2026-12-16)
 
 
