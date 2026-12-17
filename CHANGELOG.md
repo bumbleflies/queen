@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.53](https://github.com/bumbleflies/queen/compare/queen-v0.39.52...queen-v0.39.53) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to v5.108.8 ([#559](https://github.com/bumbleflies/queen/issues/559)) ([88512bf](https://github.com/bumbleflies/queen/commit/88512bf8099d2c68eceba3fdbc145ef2ea8c4043))
+* **deps:** update trpc monorepo to v11.36.17 ([#560](https://github.com/bumbleflies/queen/issues/560)) ([0cf35a9](https://github.com/bumbleflies/queen/commit/0cf35a9b3f078792748938a9ad2bc36e19d0d96c))
+
 ## [0.39.52](https://github.com/bumbleflies/queen/compare/queen-v0.39.51...queen-v0.39.52) (2026-12-17)
 
 
