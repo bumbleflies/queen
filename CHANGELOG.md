@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.54](https://github.com/bumbleflies/queen/compare/queen-v0.39.53...queen-v0.39.54) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** update dependency typescript to v7.1.2 ([#562](https://github.com/bumbleflies/queen/issues/562)) ([b90ddc9](https://github.com/bumbleflies/queen/commit/b90ddc93953aa2160fed1e5c997d530832570361))
+
 ## [0.39.53](https://github.com/bumbleflies/queen/compare/queen-v0.39.52...queen-v0.39.53) (2026-12-17)
 
 
