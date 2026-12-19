@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.58](https://github.com/bumbleflies/queen/compare/queen-v0.39.57...queen-v0.39.58) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongodb-memory-server to v12.1.0 ([#572](https://github.com/bumbleflies/queen/issues/572)) ([d286abb](https://github.com/bumbleflies/queen/commit/d286abbfe5844acff84c6ccc6c1726345ca98f01))
+* **deps:** update dependency nodemailer to v10.6.8 ([#571](https://github.com/bumbleflies/queen/issues/571)) ([c99d48e](https://github.com/bumbleflies/queen/commit/c99d48e797a87b9054949c8d6e455ccad12dbb92))
+
 ## [0.39.57](https://github.com/bumbleflies/queen/compare/queen-v0.39.56...queen-v0.39.57) (2026-12-19)
 
 
