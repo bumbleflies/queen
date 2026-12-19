@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.59](https://github.com/bumbleflies/queen/compare/queen-v0.39.58...queen-v0.39.59) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency react-hook-form to v7.94.0 ([#574](https://github.com/bumbleflies/queen/issues/574)) ([e420732](https://github.com/bumbleflies/queen/commit/e420732de9b2ce906c4fa05213f18cfa581c9131))
+
 ## [0.39.58](https://github.com/bumbleflies/queen/compare/queen-v0.39.57...queen-v0.39.58) (2026-12-19)
 
 
