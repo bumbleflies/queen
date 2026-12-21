@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.62](https://github.com/bumbleflies/queen/compare/queen-v0.39.61...queen-v0.39.62) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency nodemailer to v10.6.10 ([#580](https://github.com/bumbleflies/queen/issues/580)) ([d197796](https://github.com/bumbleflies/queen/commit/d197796f54217fac1536b23ba904a8b40694dede))
+* **deps:** update dependency vite to v8.4.5 ([#581](https://github.com/bumbleflies/queen/issues/581)) ([5b12827](https://github.com/bumbleflies/queen/commit/5b12827e7d2809330da20cb30f4cf3d13e5efe8e))
+
 ## [0.39.61](https://github.com/bumbleflies/queen/compare/queen-v0.39.60...queen-v0.39.61) (2026-12-20)
 
 
