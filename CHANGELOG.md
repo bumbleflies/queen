@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.63](https://github.com/bumbleflies/queen/compare/queen-v0.39.62...queen-v0.39.63) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency oxlint to v1.99.0 ([#583](https://github.com/bumbleflies/queen/issues/583)) ([45de244](https://github.com/bumbleflies/queen/commit/45de244636b172879ac4a9618012a9e3fbe454b0))
+
 ## [0.39.62](https://github.com/bumbleflies/queen/compare/queen-v0.39.61...queen-v0.39.62) (2026-12-21)
 
 
