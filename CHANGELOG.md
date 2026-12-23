@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.65](https://github.com/bumbleflies/queen/compare/queen-v0.39.64...queen-v0.39.65) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.4.0 ([#588](https://github.com/bumbleflies/queen/issues/588)) ([a6d3624](https://github.com/bumbleflies/queen/commit/a6d36247d8ca3bc449787228d19232c1cd598c3e))
+
 ## [0.39.64](https://github.com/bumbleflies/queen/compare/queen-v0.39.63...queen-v0.39.64) (2026-12-23)
 
 
