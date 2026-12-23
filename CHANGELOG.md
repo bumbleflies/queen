@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.64](https://github.com/bumbleflies/queen/compare/queen-v0.39.63...queen-v0.39.64) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @hookform/resolvers to v7.0.26 ([#585](https://github.com/bumbleflies/queen/issues/585)) ([9fc3530](https://github.com/bumbleflies/queen/commit/9fc35302c6551b9929fc6e0364f7f7ae9ea6f297))
+* **deps:** update dependency nodemailer to v10.6.11 ([#586](https://github.com/bumbleflies/queen/issues/586)) ([e18cfcb](https://github.com/bumbleflies/queen/commit/e18cfcb2c88812784e8dca8ad0a439d630988c91))
+
 ## [0.39.63](https://github.com/bumbleflies/queen/compare/queen-v0.39.62...queen-v0.39.63) (2026-12-21)
 
 
