@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.68](https://github.com/bumbleflies/queen/compare/queen-v0.39.67...queen-v0.39.68) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency nodemailer to v11 ([#589](https://github.com/bumbleflies/queen/issues/589)) ([347d767](https://github.com/bumbleflies/queen/commit/347d767d1fd634a25745b7b9aa9ab9fa6ba01d47))
+
 ## [0.39.67](https://github.com/bumbleflies/queen/compare/queen-v0.39.66...queen-v0.39.67) (2026-12-24)
 
 
