@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.71](https://github.com/bumbleflies/queen/compare/queen-v0.39.70...queen-v0.39.71) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to v5.108.10 ([#600](https://github.com/bumbleflies/queen/issues/600)) ([2253423](https://github.com/bumbleflies/queen/commit/2253423e8a973fc6f448b6cacc6296c0f4331993))
+* **deps:** update dependency nodemailer to v11.3.0 ([#601](https://github.com/bumbleflies/queen/issues/601)) ([9158252](https://github.com/bumbleflies/queen/commit/9158252704ae3e4c0548e1560ec54bd7f4acfa9c))
+
 ## [0.39.70](https://github.com/bumbleflies/queen/compare/queen-v0.39.69...queen-v0.39.70) (2026-12-25)
 
 
