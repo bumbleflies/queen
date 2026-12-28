@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.73](https://github.com/bumbleflies/queen/compare/queen-v0.39.72...queen-v0.39.73) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @hookform/resolvers to v7.0.36 ([#605](https://github.com/bumbleflies/queen/issues/605)) ([779d5e5](https://github.com/bumbleflies/queen/commit/779d5e5bcd9891b91fcb609109a34c5ed2d4048e))
+* **deps:** update dependency mongoose to v9.13.7 ([#606](https://github.com/bumbleflies/queen/issues/606)) ([346170a](https://github.com/bumbleflies/queen/commit/346170a5c863ee3ac205431d915eec8f640ec13e))
+
 ## [0.39.72](https://github.com/bumbleflies/queen/compare/queen-v0.39.71...queen-v0.39.72) (2026-12-26)
 
 
