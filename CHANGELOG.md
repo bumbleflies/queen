@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.75](https://github.com/bumbleflies/queen/compare/queen-v0.39.74...queen-v0.39.75) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to v5.109.0 ([#611](https://github.com/bumbleflies/queen/issues/611)) ([f1f9ada](https://github.com/bumbleflies/queen/commit/f1f9ada467f9920ffec6caf3dbd292e7649d13f9))
+* **deps:** update dependency oxlint to v1.100.0 ([#612](https://github.com/bumbleflies/queen/issues/612)) ([5d3ef6b](https://github.com/bumbleflies/queen/commit/5d3ef6b3c985ee70ae313c1996638f9bdb77f722))
+
 ## [0.39.74](https://github.com/bumbleflies/queen/compare/queen-v0.39.73...queen-v0.39.74) (2026-12-28)
 
 
