@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.39.77](https://github.com/bumbleflies/queen/compare/queen-v0.39.76...queen-v0.39.77) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @hookform/resolvers to v7.1.0 ([#620](https://github.com/bumbleflies/queen/issues/620)) ([5f7cc44](https://github.com/bumbleflies/queen/commit/5f7cc44bac14cf4d3e42943e5439de7c1c505c7b))
+* **deps:** update dependency tsx to v4.23.18 ([#619](https://github.com/bumbleflies/queen/issues/619)) ([1387884](https://github.com/bumbleflies/queen/commit/138788484a4e643883fb2740602629a86a828266))
+* **deps:** update dependency unpdf to v3.1.1 ([#617](https://github.com/bumbleflies/queen/issues/617)) ([f314ec6](https://github.com/bumbleflies/queen/commit/f314ec6585f505fc799c3bf31bc88c3466407fda))
+
 ## [0.39.76](https://github.com/bumbleflies/queen/compare/queen-v0.39.75...queen-v0.39.76) (2026-12-29)
 
 
