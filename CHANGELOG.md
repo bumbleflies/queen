@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.78](https://github.com/bumbleflies/queen/compare/queen-v0.39.77...queen-v0.39.78) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongoose to v9.14.1 ([#621](https://github.com/bumbleflies/queen/issues/621)) ([4dc412c](https://github.com/bumbleflies/queen/commit/4dc412c22a5a91a9ed0930250ac1749a1193b498))
+
 ## [0.39.77](https://github.com/bumbleflies/queen/compare/queen-v0.39.76...queen-v0.39.77) (2026-12-29)
 
 
