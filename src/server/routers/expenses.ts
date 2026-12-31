@@ -13,9 +13,10 @@ import { bookExpenseClaim, ClaimError, rebookExpenseClaim } from '../lib/account
 import { LedgerError } from '../lib/accounting/ledger';
 import { PostingError } from '../lib/accounting/postingRules';
 import { addressFromHeader } from '../services/GmailService';
-import { getExpenseAutoBookLimitCents } from '../services/appSettings';
+import { getExpenseAutoBookLimitCents, getReceiptsFolder } from '../services/appSettings';
 import { downloadDrivePdf } from '../services/receiptText';
-import { createOAuth2Client } from '../services/DriveService';
+import { createOAuth2Client, uploadInvoicePdf, type DriveClientLike } from '../services/DriveService';
+import { ensureSubfolder, type FolderDriveLike } from '../services/receiptsFolder';
 import { googleAccessForCron } from '../services/driveForUser';
 import { describeIntakeError } from '../jobs/billIntake';
 import { resolveExpenseIntakeDeps, reimportClaim, ReimportError, runExpenseIntake } from '../jobs/expenseIntake';
@@ -78,6 +79,21 @@ async function claimPdfBase64(fileId: string): Promise<string> {
   const drive = google.drive({ version: 'v3', auth });
   const bytes = await downloadDrivePdf(drive, fileId);
   return Buffer.from(bytes).toString('base64');
+}
+
+const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
+
+function decodeReceiptPdf(input: string): Buffer {
+  const base64 = input.includes(',') ? input.slice(input.indexOf(',') + 1) : input;
+  const buffer = Buffer.from(base64, 'base64');
+  if (buffer.length === 0) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Keine PDF-Datei übergeben' });
+  if (buffer.length > MAX_RECEIPT_BYTES) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Die Datei ist zu groß (max. 10 MB)' });
+  }
+  if (buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Nur PDF-Dateien können hochgeladen werden' });
+  }
+  return buffer;
 }
 
 const claimsRouter = router({
@@ -267,6 +283,58 @@ const claimsRouter = router({
         createdBy: ctx.user.sub,
       });
       return { id: String(claim._id) };
+    }),
+
+  /**
+   * Attach or replace the receipt PDF of a claim (admin). Manual claims start
+   * without a Drive file; uploaded PDFs land in `<receipts>/Spesen/<year>/`
+   * under the claim's file name. Only the file reference changes — no booking.
+   */
+  attach: adminProcedure
+    .input(z.object({ id: z.string().min(1), pdfBase64: z.string().min(1) }))
+    .mutation(async ({ input }) => {
+      const claim = await ExpenseClaim.findById(input.id);
+      if (!claim) throw new TRPCError({ code: 'NOT_FOUND', message: 'Beleg nicht gefunden' });
+      try {
+        const buffer = decodeReceiptPdf(input.pdfBase64);
+        const folder = await getReceiptsFolder();
+        if (!folder) {
+          throw new TRPCError({
+            code: 'PRECONDITION_FAILED',
+            message: 'Belege-Ordner ist nicht eingerichtet (Einstellungen → Laufwerk)',
+          });
+        }
+        const access = await googleAccessForCron();
+        if (!access) {
+          throw new TRPCError({
+            code: 'PRECONDITION_FAILED',
+            message: 'Kein Google-Zugang hinterlegt — bitte in den Einstellungen unter „Google-Zugang“ erneuern',
+          });
+        }
+        const auth = createOAuth2Client(access.refreshToken);
+        auth.setCredentials({ refresh_token: access.refreshToken, access_token: access.accessToken });
+        const drive = google.drive({ version: 'v3', auth }) as unknown as FolderDriveLike & DriveClientLike;
+        const spesenFolder = await ensureSubfolder(drive, folder.id, 'Spesen');
+        const year = Number(String(claim.period).slice(0, 4)) || new Date().getFullYear();
+        const yearFolder = await ensureSubfolder(drive, spesenFolder, String(year));
+        const fileName = claim.fileName || `Spesen-${claim.period}.pdf`;
+        const uploaded = await uploadInvoicePdf(
+          { auth, buffer, fileName, folderId: yearFolder, ifExists: 'replace' },
+          { drive },
+        );
+        claim.driveFileId = uploaded.fileId;
+        claim.driveLink = uploaded.link || `https://drive.google.com/file/d/${uploaded.fileId}/view`;
+        await claim.save();
+        return {
+          id: String(claim._id),
+          fileName,
+          driveFileId: claim.driveFileId,
+          driveLink: claim.driveLink,
+        };
+      } catch (err) {
+        if (err instanceof TRPCError) throw err;
+        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: (err as Error).message });
+      }
     }),
 
   /**

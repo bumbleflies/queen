@@ -148,6 +148,7 @@ vi.mock('../lib/trpc', () => ({
         createManual: mut('claimManual', async () => ({})),
         confirm: mut('claimConfirm', async () => ({ id: 'c1', status: 'booked', rebooked: false })),
         reimport: mut('claimReimport', async () => ({ ok: true, id: 'c1', fileName: 'c.pdf', founderName: null, status: 'received' })),
+        attach: mut('claimAttach', async () => ({ id: 'c1', fileName: 'c.pdf', driveFileId: 'd1', driveLink: '' })),
         preview: { useQuery: () => ({ data: null, isLoading: false, error: null }) },
       },
     },
