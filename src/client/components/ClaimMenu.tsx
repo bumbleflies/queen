@@ -6,10 +6,13 @@ interface Props {
   onPreview: () => void;
   onCorrect: () => void;
   onReimport: () => void;
+  onUpload: () => void;
   onIgnore: () => void;
   reimportPending?: boolean;
   /** Only a booked claim has no re-import/correction-as-new-read. */
   booked?: boolean;
+  /** Preview is only offered when the claim has a Drive PDF. */
+  hasFile?: boolean;
 }
 
 /**
@@ -18,7 +21,7 @@ interface Props {
  * an in-flow menu pushes the whole row open. Fixed positioning keeps it above
  * the card without resizing anything.
  */
-export function ClaimMenu({ onPreview, onCorrect, onReimport, onIgnore, reimportPending, booked }: Props) {
+export function ClaimMenu({ onPreview, onCorrect, onReimport, onUpload, onIgnore, reimportPending, booked, hasFile = true }: Props) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -58,7 +61,8 @@ export function ClaimMenu({ onPreview, onCorrect, onReimport, onIgnore, reimport
     }
     const rect = trigger.current?.getBoundingClientRect();
     const width = 180;
-    const height = booked ? 176 : 220;
+    const itemCount = (hasFile ? 1 : 0) + 1 + (booked ? 0 : 1) + 1 + 1;
+    const height = 24 + itemCount * 44;
     const below = rect ? rect.bottom + 4 : 0;
     const top = below + height > window.innerHeight && rect ? Math.max(8, rect.top - height - 4) : below;
     const left = rect ? Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) : 8;
@@ -92,8 +96,13 @@ export function ClaimMenu({ onPreview, onCorrect, onReimport, onIgnore, reimport
               ref={popup}
               style={{ top: position.top, left: position.left, width: 180 }}
             >
-              <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onPreview)}>
-                {t('expenses.preview')}
+              {hasFile ? (
+                <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onPreview)}>
+                  {t('expenses.preview')}
+                </button>
+              ) : null}
+              <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onUpload)}>
+                {hasFile ? t('expenses.replaceReceipt') : t('expenses.uploadReceipt')}
               </button>
               <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onCorrect)}>
                 {booked ? t('expenses.rebook') : t('expenses.correctLabel')}

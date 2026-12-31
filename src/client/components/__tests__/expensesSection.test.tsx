@@ -23,6 +23,12 @@ const reimportMutation = vi.fn(async () => ({
   founderName: 'Test Person',
   status: 'received',
 }));
+const attachMutation = vi.fn(async () => ({
+  id: 'claim-1',
+  fileName: 'Spesen-TP-202601-Bahn.pdf',
+  driveFileId: 'drive-new',
+  driveLink: 'https://drive.example/new',
+}));
 
 const FOUNDER = { id: 'f1', name: 'Test Person', shortName: 'TP', active: true };
 
@@ -74,6 +80,7 @@ vi.mock('../../lib/trpc', () => {
     correct: { useMutation: () => ({ mutateAsync: correctMutation, isPending: false }) },
     confirm: { useMutation: () => ({ mutateAsync: confirmMutation, isPending: false }) },
     reimport: { useMutation: () => ({ mutateAsync: reimportMutation, isPending: false }) },
+    attach: { useMutation: () => ({ mutateAsync: attachMutation, isPending: false }) },
     preview: {
       useQuery: () => ({ data: { fileName: 'Spesen-TP-202601-Bahn.pdf', pdfBase64: 'JVBERi0xLjQ=' }, isLoading: false, error: null }),
     },
@@ -125,6 +132,7 @@ beforeEach(() => {
   correctMutation.mockClear();
   confirmMutation.mockClear();
   reimportMutation.mockClear();
+  attachMutation.mockClear();
   payoutState.create.mockReset();
   payoutState.create.mockResolvedValue({ number: 'SP-2026-0003' });
   payoutState.navigate.mockClear();
@@ -254,6 +262,32 @@ describe('ExpensesSection', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Belegvorschau' });
     expect(dialog.querySelector('iframe')).toHaveAttribute('src', 'data:application/pdf;base64,JVBERi0xLjQ=');
     expect(screen.getByRole('link', { name: 'In Drive öffnen' })).toHaveAttribute('href', 'https://drive.example/1');
+  });
+
+  it('hides Preview when a manual claim has no receipt file', async () => {
+    rows.current = [claimRow({ driveFileId: '', driveLink: '' })];
+    renderPage();
+
+    await openActions();
+    expect(screen.queryByRole('menuitem', { name: 'Vorschau' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Beleg hochladen' })).toBeInTheDocument();
+  });
+
+  it('uploads a PDF receipt for a manual claim', async () => {
+    rows.current = [claimRow({ driveFileId: '', driveLink: '' })];
+    renderPage();
+
+    await openActions();
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Beleg hochladen' }));
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    const file = new File(['%PDF-1.4\nfake receipt\n'], 'receipt.pdf', { type: 'application/pdf' });
+    await userEvent.upload(input, file);
+
+    await waitFor(() => expect(attachMutation).toHaveBeenCalledTimes(1));
+    const arg = attachMutation.mock.calls[0][0] as { id: string; pdfBase64: string };
+    expect(arg.id).toBe('claim-1');
+    expect(arg.pdfBase64).toContain('data:application/pdf;base64,');
   });
 
   it('disables Book when the read lacks a hard booking field', async () => {

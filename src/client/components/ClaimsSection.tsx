@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
 import { useToast } from './Toast';
@@ -77,6 +77,16 @@ function localDate(value: string): Date | null {
   if (!value) return null;
   const [y, m, d] = value.split('-').map(Number);
   return new Date(y, m - 1, d);
+}
+
+/** Read a picked PDF as a data URL for the admin upload mutation. */
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Datei konnte nicht gelesen werden'));
+    reader.readAsDataURL(file);
+  });
 }
 
 /**
@@ -229,10 +239,13 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
   const assignFounder = trpc.expenses.claims.assignFounder.useMutation();
   const confirm = trpc.expenses.claims.confirm.useMutation();
   const reimport = trpc.expenses.claims.reimport.useMutation();
+  const attach = trpc.expenses.claims.attach.useMutation();
   const createPayout = trpc.payouts.create.useMutation();
 
   const [correcting, setCorrecting] = useState<ClaimToCorrect | null>(null);
   const [preview, setPreview] = useState<ClaimRow | null>(null);
+  const [uploadRow, setUploadRow] = useState<ClaimRow | null>(null);
+  const uploadInput = useRef<HTMLInputElement>(null);
   const pdf = trpc.expenses.claims.preview.useQuery(
     { id: preview?.id ?? '' },
     { enabled: !!preview?.driveFileId },
@@ -264,6 +277,38 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
         utils.payouts.list.invalidate(),
       ]);
       navigate(`/expenses/payouts/${payout.number}`);
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+  }
+
+  function startUpload(row: ClaimRow) {
+    setUploadRow(row);
+    if (uploadInput.current) {
+      uploadInput.current.value = '';
+      uploadInput.current.click();
+    }
+  }
+
+  async function uploadFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    const row = uploadRow;
+    event.target.value = '';
+    setUploadRow(null);
+    if (!file || !row) return;
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      toast.error(t('expenses.uploadPdfOnly'));
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error(t('expenses.uploadTooLarge'));
+      return;
+    }
+    try {
+      const pdfBase64 = await fileToBase64(file);
+      await attach.mutateAsync({ id: row.id, pdfBase64 });
+      await utils.expenses.claims.list.invalidate();
+      toast.show(t('expenses.receiptUploaded'));
     } catch (err) {
       toast.error((err as Error).message);
     }
@@ -468,8 +513,10 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
                           ) : null}
                           <ClaimMenu
                             booked={row.status !== 'received'}
+                            hasFile={!!row.driveFileId}
                             reimportPending={reimport.isPending}
                             onPreview={() => setPreview(row)}
+                            onUpload={() => startUpload(row)}
                             onCorrect={() => startCorrecting(row)}
                             onReimport={() => void reimportRow(row)}
                             onIgnore={() => void toggleIgnored(row)}
@@ -492,6 +539,13 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
           onClose={() => setCorrecting(null)}
         />
       ) : null}
+      <input
+        ref={uploadInput}
+        type="file"
+        accept="application/pdf,.pdf"
+        style={{ display: 'none' }}
+        onChange={(e) => void uploadFile(e)}
+      />
       {preview ? (
         <Modal
           title={t('expenses.preview.title')}

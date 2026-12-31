@@ -21,7 +21,7 @@ export function createApp() {
   // every request on the proxy's IP instead of the client's.
   app.set('trust proxy', 1);
 
-  app.use(express.json());
+  app.use(express.json({ limit: '15mb' }));
   app.use(cookieParser());
   app.use(passport.initialize());
 
