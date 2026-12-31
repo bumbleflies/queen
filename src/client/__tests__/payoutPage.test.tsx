@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useSearchParams } from 'react-router-dom';
 import { LanguageProvider } from '../i18n/LanguageContext';
@@ -13,12 +13,15 @@ const state = vi.hoisted(() => ({
   release: vi.fn(async () => ({})),
   mark: vi.fn(async () => ({})),
   cancel: vi.fn(async () => ({})),
+  setClaims: vi.fn(async () => ({})),
+  toastError: vi.fn(),
 }));
 
 vi.mock('../lib/trpc', () => ({
   trpc: {
     useUtils: () => ({
       payouts: { get: { invalidate: async () => {} }, list: { invalidate: async () => {} } },
+      expenses: { claims: { list: { invalidate: async () => {} } } },
     }),
     me: { useQuery: () => ({ data: { user: { role: state.role } }, isLoading: false }) },
     expenses: {
@@ -34,6 +37,7 @@ vi.mock('../lib/trpc', () => ({
       release: { useMutation: () => ({ mutateAsync: state.release, isPending: false }) },
       markExecuted: { useMutation: () => ({ mutateAsync: state.mark, isPending: false }) },
       cancel: { useMutation: () => ({ mutateAsync: state.cancel, isPending: false }) },
+      setClaims: { useMutation: () => ({ mutateAsync: state.setClaims, isPending: false }) },
     },
   },
 }));
@@ -43,10 +47,32 @@ vi.mock('qrcode', () => ({
 }));
 
 vi.mock('../components/Toast', () => ({
-  useToast: () => ({ show: () => {}, error: () => {} }),
+  useToast: () => ({ show: () => {}, error: state.toastError }),
 }));
 
-function payout(status: string) {
+const claimA = {
+  id: 'c1',
+  period: '2026-01',
+  status: 'booked',
+  grossCents: 4120,
+  vendorName: 'Bahn',
+  fileName: 'beleg.pdf',
+  driveLink: '',
+  driveFileId: 'drive-1',
+};
+
+const claimB = {
+  id: 'c2',
+  period: '2026-01',
+  status: 'booked',
+  grossCents: 2000,
+  vendorName: 'Hotel',
+  fileName: 'hotel.pdf',
+  driveLink: '',
+  driveFileId: '',
+};
+
+function payout(status: string, over: Record<string, unknown> = {}) {
   return {
     id: 'p1',
     number: 'SP-2026-0001',
@@ -57,18 +83,10 @@ function payout(status: string) {
     qr: status === 'released' || status === 'executed' ? 'BCD\n002\n…' : null,
     settledAt: new Date(2026, 10, 23),
     founder: { id: 'f1', name: 'Chris Daehn', shortName: 'ChrisD', loginEmail: 'chris@bumbleflies.de' },
-    claims: [
-      {
-        id: 'c1',
-        period: '2026-01',
-        status: 'booked',
-        grossCents: 4120,
-        vendorName: 'Bahn',
-        fileName: 'beleg.pdf',
-        driveLink: '',
-        driveFileId: 'drive-1',
-      },
-    ],
+    claimIds: ['c1'],
+    claims: [claimA],
+    eligibleClaims: [claimA],
+    ...over,
   };
 }
 
@@ -114,6 +132,9 @@ describe('PayoutPage', () => {
     state.release.mockClear();
     state.mark.mockClear();
     state.cancel.mockClear();
+    state.setClaims.mockReset();
+    state.setClaims.mockResolvedValue({});
+    state.toastError.mockClear();
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -131,6 +152,46 @@ describe('PayoutPage', () => {
     renderPage();
     expect(screen.getByRole('button', { name: 'Freigeben' })).toBeInTheDocument();
     expect(screen.queryByAltText('Girocode')).not.toBeInTheDocument();
+  });
+
+  it('lets the admin deselect a receipt from a draft payout', async () => {
+    state.payout = payout('draft', {
+      claimIds: ['c1', 'c2'],
+      claims: [claimA, claimB],
+      eligibleClaims: [claimA, claimB],
+      amountCents: 6120,
+    });
+    renderPage();
+
+    const hotel = screen.getByRole('checkbox', { name: /Hotel/ });
+    expect(hotel).toBeChecked();
+    await userEvent.click(hotel);
+
+    await waitFor(() =>
+      expect(state.setClaims).toHaveBeenCalledWith({ id: 'p1', claimIds: ['c1'] }),
+    );
+  });
+
+  it('lets the admin add another booked receipt to the draft', async () => {
+    state.payout = payout('draft', { eligibleClaims: [claimA, claimB] });
+    renderPage();
+
+    const hotel = screen.getByRole('checkbox', { name: /Hotel/ });
+    expect(hotel).not.toBeChecked();
+    await userEvent.click(hotel);
+
+    await waitFor(() =>
+      expect(state.setClaims).toHaveBeenCalledWith({ id: 'p1', claimIds: ['c1', 'c2'] }),
+    );
+  });
+
+  it('keeps at least one receipt in a draft payout', async () => {
+    state.payout = payout('draft', { eligibleClaims: [claimA, claimB] });
+    renderPage();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Bahn/ }));
+    expect(state.setClaims).not.toHaveBeenCalled();
+    expect(state.toastError).toHaveBeenCalledWith('Mindestens ein Beleg muss in der Auszahlung bleiben');
   });
 
   it('embeds the receipt PDF preview on the payout page', async () => {
@@ -156,6 +217,7 @@ describe('PayoutPage', () => {
       purpose: 'Spesen ChrisD 2026-01 SP-2026-0001',
     };
     renderPage();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(await screen.findByAltText('Girocode')).toHaveAttribute('src', 'data:image/png;base64,QR');
     expect(screen.getByText('In der GLS-App scannen und dort mit TAN bestätigen. Danach hier nichts weiter tun — die Bankzeile gleicht automatisch aus.')).toBeInTheDocument();
     expect(screen.getAllByText('SP-2026-0001').length).toBeGreaterThan(0);

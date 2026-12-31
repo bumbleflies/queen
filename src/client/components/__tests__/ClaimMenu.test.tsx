@@ -5,14 +5,14 @@ import { ClaimMenu } from '../ClaimMenu';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { ToastProvider } from '../Toast';
 
-function renderMenu() {
+function renderMenu(booked = false) {
   const preview = vi.fn();
   const correct = vi.fn();
   render(
     <LanguageProvider>
       <ToastProvider>
         <div className="card">
-          <ClaimMenu onPreview={preview} onCorrect={correct} onReimport={vi.fn()} onIgnore={vi.fn()} />
+          <ClaimMenu onPreview={preview} onCorrect={correct} onReimport={vi.fn()} onIgnore={vi.fn()} booked={booked} />
         </div>
       </ToastProvider>
     </LanguageProvider>,
@@ -58,5 +58,14 @@ describe('ClaimMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: /Aktionen/ }));
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('menuitem', { name: 'Vorschau' })).not.toBeInTheDocument();
+  });
+
+  it('offers correction on a booked claim but no re-import', async () => {
+    const { correct } = renderMenu(true);
+    await userEvent.click(screen.getByRole('button', { name: /Aktionen/ }));
+    const item = screen.getByRole('menuitem', { name: 'Korrigieren & neu buchen' });
+    expect(screen.queryByRole('menuitem', { name: 'Neu importieren' })).not.toBeInTheDocument();
+    await userEvent.click(item);
+    expect(correct).toHaveBeenCalledTimes(1);
   });
 });

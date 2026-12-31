@@ -44,6 +44,7 @@ export function PayoutPage() {
   const release = trpc.payouts.release.useMutation();
   const markExecuted = trpc.payouts.markExecuted.useMutation();
   const cancel = trpc.payouts.cancel.useMutation();
+  const setClaims = trpc.payouts.setClaims.useMutation();
   const [qrSrc, setQrSrc] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -83,8 +84,35 @@ export function PayoutPage() {
     setBusy(true);
     try {
       await run();
-      await Promise.all([utils.payouts.get.invalidate(), utils.payouts.list.invalidate()]);
+      await Promise.all([
+        utils.payouts.get.invalidate(),
+        utils.payouts.list.invalidate(),
+        utils.expenses.claims.list.invalidate(),
+      ]);
       toast.show(message);
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleClaim(claimId: string, checked: boolean) {
+    const next = checked
+      ? [...new Set([...data.claimIds, claimId])]
+      : data.claimIds.filter((id) => id !== claimId);
+    if (next.length === 0) {
+      toast.error(t('payout.select.last'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await setClaims.mutateAsync({ id: data.id, claimIds: next });
+      await Promise.all([
+        utils.payouts.get.invalidate(),
+        utils.payouts.list.invalidate(),
+        utils.expenses.claims.list.invalidate(),
+      ]);
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -115,27 +143,56 @@ export function PayoutPage() {
         </dl>
 
         <h2>{t('payout.claims')}</h2>
-        <ul className="plain-list">
-          {data.claims.map((claim) => (
-            <li key={claim.id}>
-              {claim.vendorName || claim.fileName}
-              {claim.driveLink ? (
-                <>
-                  {' · '}
-                  <a href={claim.driveLink} target="_blank" rel="noreferrer">{claim.fileName}</a>
-                </>
-              ) : null}
-              {' · '}
-              <span className="num">{formatEUR(claim.grossCents)}</span>
-              {claim.driveFileId ? (
-                <>
-                  {' · '}
-                  <ReceiptPreview claimId={claim.id} fileName={claim.fileName} />
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        {status === 'draft' ? (
+          <>
+            <p className="muted" style={{ margin: '0 0 12px' }}>{t('payout.select.hint')}</p>
+            <ul className="plain-list">
+              {(data.eligibleClaims ?? data.claims).map((claim) => {
+                const selected = data.claimIds.includes(claim.id);
+                return (
+                  <li key={claim.id}>
+                    <label className="chk" style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        disabled={busy || setClaims.isPending}
+                        onChange={(e) => void toggleClaim(claim.id, e.target.checked)}
+                      />
+                      <span>{claim.vendorName || claim.fileName}</span>
+                      <span className="muted">{claim.period}</span>
+                      <span className="num">{formatEUR(claim.grossCents)}</span>
+                    </label>
+                    {selected && claim.driveFileId ? (
+                      <ReceiptPreview claimId={claim.id} fileName={claim.fileName} />
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : (
+          <ul className="plain-list">
+            {data.claims.map((claim) => (
+              <li key={claim.id}>
+                {claim.vendorName || claim.fileName}
+                {claim.driveLink ? (
+                  <>
+                    {' · '}
+                    <a href={claim.driveLink} target="_blank" rel="noreferrer">{claim.fileName}</a>
+                  </>
+                ) : null}
+                {' · '}
+                <span className="num">{formatEUR(claim.grossCents)}</span>
+                {claim.driveFileId ? (
+                  <>
+                    {' · '}
+                    <ReceiptPreview claimId={claim.id} fileName={claim.fileName} />
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {status === 'draft' ? (

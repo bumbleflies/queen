@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
 import { useToast } from './Toast';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -219,6 +219,7 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
   const utils = trpc.useUtils();
   const me = trpc.me.useQuery();
   const isAdmin = me.data?.user?.role === 'admin';
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const highlighted = searchParams.get('claim');
 
@@ -228,6 +229,7 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
   const assignFounder = trpc.expenses.claims.assignFounder.useMutation();
   const confirm = trpc.expenses.claims.confirm.useMutation();
   const reimport = trpc.expenses.claims.reimport.useMutation();
+  const createPayout = trpc.payouts.create.useMutation();
 
   const [correcting, setCorrecting] = useState<ClaimToCorrect | null>(null);
   const [preview, setPreview] = useState<ClaimRow | null>(null);
@@ -244,6 +246,24 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
       const result = await confirm.mutateAsync({ id: row.id });
       await utils.expenses.claims.list.invalidate();
       toast.show(t(result.rebooked ? 'expenses.rebooked' : 'expenses.booked'));
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+  }
+
+  /** Create a draft payout from this booked receipt (or add it to the founder's draft) and open it. */
+  async function createPayoutFor(row: ClaimRow) {
+    if (!row.founder?.id) {
+      toast.error(t('expenses.payoutNoFounder'));
+      return;
+    }
+    try {
+      const payout = await createPayout.mutateAsync({ founderId: row.founder.id, claimIds: [row.id] });
+      await Promise.all([
+        utils.expenses.claims.list.invalidate(),
+        utils.payouts.list.invalidate(),
+      ]);
+      navigate(`/expenses/payouts/${payout.number}`);
     } catch (err) {
       toast.error((err as Error).message);
     }
@@ -436,8 +456,14 @@ export function ClaimsSection({ year, remember = true }: { year: number; remembe
                             </button>
                           ) : null}
                           {row.status === 'booked' ? (
-                            <button type="button" className="btn sm" onClick={() => startCorrecting(row)}>
-                              {t('expenses.rebook')}
+                            <button
+                              type="button"
+                              className="btn sm"
+                              disabled={!row.founder || createPayout.isPending}
+                              title={!row.founder ? t('expenses.payoutNoFounder') : undefined}
+                              onClick={() => void createPayoutFor(row)}
+                            >
+                              {row.payoutId ? t('expenses.openPayout') : t('expenses.createPayout')}
                             </button>
                           ) : null}
                           <ClaimMenu
