@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.0](https://github.com/bumbleflies/queen/compare/queen-v0.39.80...queen-v0.40.0) (2026-12-31)
+
+
+### Features
+
+* create payouts from receipts and select draft claims ([#628](https://github.com/bumbleflies/queen/issues/628)) ([f323712](https://github.com/bumbleflies/queen/commit/f323712d89a3f21f99142321c211be192dd7cd2b))
+
 ## [0.39.80](https://github.com/bumbleflies/queen/compare/queen-v0.39.79...queen-v0.39.80) (2026-12-31)
 
 
