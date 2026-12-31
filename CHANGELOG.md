@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.0](https://github.com/bumbleflies/queen/compare/queen-v0.40.1...queen-v0.41.0) (2026-12-31)
+
+
+### Features
+
+* attach receipt PDFs to manual claims ([#631](https://github.com/bumbleflies/queen/issues/631)) ([7b75786](https://github.com/bumbleflies/queen/commit/7b7578658c0071465a75812f19fa4887cdd5c7fc))
+
 ## [0.40.1](https://github.com/bumbleflies/queen/compare/queen-v0.40.0...queen-v0.40.1) (2026-12-31)
 
 
