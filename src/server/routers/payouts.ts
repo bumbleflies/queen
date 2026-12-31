@@ -98,6 +98,22 @@ function view(payout: PayoutDoc) {
   };
 }
 
+/** One claim as the payout page renders it (selected list and draft checklist). */
+function claimView(claim: InstanceType<typeof ExpenseClaim>) {
+  const fields = claimFieldsOf(claim);
+  return {
+    id: String(claim._id),
+    period: claim.period,
+    status: claim.status,
+    grossCents: grossOf(claim),
+    vendorName: fields?.vendorName ?? '',
+    date: fields?.date ?? null,
+    fileName: claim.fileName,
+    driveLink: claim.driveLink ?? '',
+    driveFileId: claim.driveFileId ?? '',
+  };
+}
+
 export const payoutsRouter = router({
   /** Recent payouts for the Expenses → Auszahlungen tab. */
   list: adminProcedure.query(async () => {
@@ -197,16 +213,59 @@ export const payoutsRouter = router({
       return view(payout);
     }),
 
+  /**
+   * Replace the selection of a draft payout. Only booked claims of the same
+   * founder with a live entry belong in it; removed claims stay booked and can
+   * go into a later payout. Never touches journal entries.
+   */
+  setClaims: adminProcedure
+    .input(idInput.extend({ claimIds: z.array(z.string().min(1)).min(1) }))
+    .mutation(async ({ input }) => {
+      const payout = await Payout.findById(input.id);
+      if (!payout) throw new TRPCError({ code: 'NOT_FOUND', message: 'Auszahlung nicht gefunden' });
+      if (payout.status !== 'draft') {
+        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Nur Entwürfe können angepasst werden' });
+      }
+      const founder = await Founder.findById(payout.founderId);
+      if (!founder) throw new TRPCError({ code: 'NOT_FOUND', message: 'Gesellschafter nicht gefunden' });
+
+      const ids = [...new Set(input.claimIds)];
+      const claims = await eligibleClaims({ founderId: String(payout.founderId), claimIds: ids });
+      if (claims.length !== ids.length) {
+        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Ein Beleg ist nicht mehr zur Auszahlung offen' });
+      }
+      const byId = new Map(claims.map((claim) => [String(claim._id), claim]));
+      const ordered = ids.map((id) => byId.get(id)!).filter(Boolean);
+
+      payout.claimIds = ordered.map((claim) => claim._id);
+      payout.amountCents = sumOf(ordered);
+      payout.purpose = payoutPurpose(founder.shortName, ordered.map((claim) => claim.period), payout.number);
+      await payout.save();
+
+      await ExpenseClaim.updateMany({ _id: { $in: payout.claimIds } }, { $set: { payoutId: payout._id } });
+      await ExpenseClaim.updateMany(
+        { payoutId: payout._id, _id: { $nin: payout.claimIds } },
+        { $unset: { payoutId: '' } },
+      );
+      return view(payout);
+    }),
+
   /** Payout page: admin-only, and no payload before the release. */
   get: adminProcedure.input(numberInput).query(async ({ input }) => {
     const payout = await Payout.findOne({ number: input.number });
     if (!payout) throw new TRPCError({ code: 'NOT_FOUND', message: 'Auszahlung nicht gefunden' });
-    const [founder, claims] = await Promise.all([
+    const [founder, claims, eligible] = await Promise.all([
       Founder.findById(payout.founderId),
       ExpenseClaim.find({ _id: { $in: payout.claimIds } }).sort({ receivedAt: 1 }),
+      eligibleClaims({ founderId: String(payout.founderId) }),
     ]);
     if (!founder) throw new TRPCError({ code: 'NOT_FOUND', message: 'Gesellschafter nicht gefunden' });
     const showQr = payout.status === 'released' || payout.status === 'executed';
+    eligible.sort((a, b) => {
+      const ad = claimFieldsOf(a)?.date ?? a.receivedAt;
+      const bd = claimFieldsOf(b)?.date ?? b.receivedAt;
+      return new Date(ad).getTime() - new Date(bd).getTime();
+    });
     return {
       ...view(payout),
       settledAt: payout.updatedAt ?? payout.createdAt,
@@ -216,16 +275,8 @@ export const payoutsRouter = router({
         shortName: founder.shortName,
         loginEmail: founder.loginEmail,
       },
-      claims: claims.map((claim) => ({
-        id: String(claim._id),
-        period: claim.period,
-        status: claim.status,
-        grossCents: grossOf(claim),
-        vendorName: claimFieldsOf(claim)?.vendorName ?? '',
-        fileName: claim.fileName,
-        driveLink: claim.driveLink ?? '',
-        driveFileId: claim.driveFileId ?? '',
-      })),
+      claims: claims.map(claimView),
+      eligibleClaims: eligible.map(claimView),
       qr: showQr ? qrPayload(founder, payout) : null,
     };
   }),

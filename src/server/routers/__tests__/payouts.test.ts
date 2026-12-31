@@ -168,6 +168,82 @@ describe('payout eligibility and aggregation', () => {
   });
 });
 
+describe('draft claim selection', () => {
+  it('returns the founder’s eligible booked claims alongside the draft selection', async (ctx) => {
+    skipIfNoDb(ctx);
+    const founder = await makeFounder();
+    const first = await bookedClaim(founder._id, 1000, '2026-01', new Date(2026, 0, 5));
+    const second = await bookedClaim(founder._id, 2000, '2026-02', new Date(2026, 0, 6));
+    const third = await bookedClaim(founder._id, 500, '2026-03', new Date(2026, 0, 7));
+    const caller = adminCaller();
+
+    const draft = await caller.payouts.create({ founderId: String(founder._id), claimIds: [String(first._id)] });
+    const page = await caller.payouts.get({ number: draft.number });
+
+    expect(page.claimIds).toEqual([String(first._id)]);
+    expect(page.claims.map((claim) => claim.id)).toEqual([String(first._id)]);
+    expect(new Set(page.eligibleClaims.map((claim) => claim.id))).toEqual(
+      new Set([String(first._id), String(second._id), String(third._id)]),
+    );
+  });
+
+  it('replaces the draft selection, recalculates and links/unlinks the claims', async (ctx) => {
+    skipIfNoDb(ctx);
+    const founder = await makeFounder();
+    const first = await bookedClaim(founder._id, 1000, '2026-01', new Date(2026, 0, 5));
+    const second = await bookedClaim(founder._id, 2000, '2026-01', new Date(2026, 0, 6));
+    const third = await bookedClaim(founder._id, 500, '2026-02', new Date(2026, 0, 7));
+    const caller = adminCaller();
+
+    const draft = await caller.payouts.create({
+      founderId: String(founder._id),
+      claimIds: [String(first._id), String(second._id)],
+    });
+    expect(draft.amountCents).toBe(3000);
+
+    const updated = await caller.payouts.setClaims({
+      id: draft.id,
+      claimIds: [String(second._id), String(third._id)],
+    });
+    expect(updated.status).toBe('draft');
+    expect(updated.claimIds).toEqual([String(second._id), String(third._id)]);
+    expect(updated.amountCents).toBe(2500);
+    expect(updated.purpose).toBe(`Spesen ChrisD ${draft.number}`);
+
+    const removed = await ExpenseClaim.findById(first._id);
+    expect(removed?.status).toBe('booked');
+    expect(removed?.payoutId).toBeUndefined();
+    expect((await ExpenseClaim.findById(second._id))?.payoutId?.toString()).toBe(draft.id);
+    expect((await ExpenseClaim.findById(third._id))?.payoutId?.toString()).toBe(draft.id);
+  });
+
+  it('rejects another founder’s claim, an empty selection and a non-draft payout', async (ctx) => {
+    skipIfNoDb(ctx);
+    const founder = await makeFounder();
+    const other = await makeFounder({
+      shortName: 'Other',
+      emails: ['other@bumbleflies.de'],
+      loginEmail: 'other@bumbleflies.de',
+    });
+    const own = await bookedClaim(founder._id, 1000, '2026-01', new Date(2026, 0, 5));
+    const foreign = await bookedClaim(other._id, 1000, '2026-01', new Date(2026, 0, 5));
+    const caller = adminCaller();
+    const draft = await caller.payouts.create({ founderId: String(founder._id), claimIds: [String(own._id)] });
+
+    await expect(
+      caller.payouts.setClaims({ id: draft.id, claimIds: [String(foreign._id)] }),
+    ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    await expect(caller.payouts.setClaims({ id: draft.id, claimIds: [] })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
+
+    await caller.payouts.release({ id: draft.id });
+    await expect(
+      caller.payouts.setClaims({ id: draft.id, claimIds: [String(own._id)] }),
+    ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+  });
+});
+
 describe('payout lifecycle', () => {
   it('release locks claims, mails into the newest claim thread, and warns only on mail failure', async (ctx) => {
     skipIfNoDb(ctx);

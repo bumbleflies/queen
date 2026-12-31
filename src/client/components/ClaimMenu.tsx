@@ -58,7 +58,7 @@ export function ClaimMenu({ onPreview, onCorrect, onReimport, onIgnore, reimport
     }
     const rect = trigger.current?.getBoundingClientRect();
     const width = 180;
-    const height = booked ? 132 : 220;
+    const height = booked ? 176 : 220;
     const below = rect ? rect.bottom + 4 : 0;
     const top = below + height > window.innerHeight && rect ? Math.max(8, rect.top - height - 4) : below;
     const left = rect ? Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) : 8;
@@ -95,21 +95,19 @@ export function ClaimMenu({ onPreview, onCorrect, onReimport, onIgnore, reimport
               <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onPreview)}>
                 {t('expenses.preview')}
               </button>
+              <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onCorrect)}>
+                {booked ? t('expenses.rebook') : t('expenses.correctLabel')}
+              </button>
               {booked ? null : (
-                <>
-                  <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onCorrect)}>
-                    {t('expenses.correctLabel')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn ghost sm"
-                    role="menuitem"
-                    disabled={reimportPending}
-                    onClick={() => run(onReimport)}
-                  >
-                    {t('expenses.reimport')}
-                  </button>
-                </>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  role="menuitem"
+                  disabled={reimportPending}
+                  onClick={() => run(onReimport)}
+                >
+                  {t('expenses.reimport')}
+                </button>
               )}
               <button type="button" className="btn ghost sm" role="menuitem" onClick={() => run(onIgnore)}>
                 {t('expenses.ignore')}

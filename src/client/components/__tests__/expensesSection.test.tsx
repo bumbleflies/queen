@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { ExpensesSection } from '../ExpensesSection';
@@ -25,6 +25,11 @@ const reimportMutation = vi.fn(async () => ({
 }));
 
 const FOUNDER = { id: 'f1', name: 'Test Person', shortName: 'TP', active: true };
+
+const payoutState = vi.hoisted(() => ({
+  create: vi.fn(async () => ({ number: 'SP-2026-0003' })),
+  navigate: vi.fn(),
+}));
 
 function claimRow(over: Record<string, unknown> = {}) {
   return {
@@ -75,17 +80,25 @@ vi.mock('../../lib/trpc', () => {
   };
   return {
     trpc: {
-      useUtils: () => ({ expenses: { claims: { list: { invalidate: vi.fn() } } } }),
+      useUtils: () => ({
+        expenses: { claims: { list: { invalidate: vi.fn() } } },
+        payouts: { list: { invalidate: vi.fn() } },
+      }),
       me: { useQuery: () => ({ data: { user: { role: role.current } } }) },
       founders: { list: { useQuery: () => ({ data: [FOUNDER] }) } },
       payouts: {
         list: { useQuery: () => ({ data: [] }) },
         preview: { useQuery: () => ({ data: null, isLoading: false }) },
-        create: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+        create: { useMutation: () => ({ mutateAsync: payoutState.create, isPending: false }) },
       },
       expenses: { claims },
     },
   };
+});
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return { ...actual, useNavigate: () => payoutState.navigate };
 });
 
 function renderPage() {
@@ -112,6 +125,9 @@ beforeEach(() => {
   correctMutation.mockClear();
   confirmMutation.mockClear();
   reimportMutation.mockClear();
+  payoutState.create.mockReset();
+  payoutState.create.mockResolvedValue({ number: 'SP-2026-0003' });
+  payoutState.navigate.mockClear();
 });
 
 describe('ExpensesSection', () => {
@@ -264,12 +280,14 @@ describe('ExpensesSection', () => {
     expect(screen.queryByText('Vorsteuer abziehbar')).not.toBeInTheDocument();
   });
 
-  it('corrects and rebooks a booked claim in one action', async () => {
+  it('corrects and rebooks a booked claim from the actions menu', async () => {
     correctMutation.mockResolvedValueOnce({ id: 'claim-1', parse: {}, needsRebook: true });
     rows.current = [claimRow({ status: 'booked' })];
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Korrigieren & neu buchen' }));
+    expect(screen.queryByRole('button', { name: 'Korrigieren & neu buchen' })).not.toBeInTheDocument();
+    await openActions();
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Korrigieren & neu buchen' }));
     const account = screen.getByLabelText('Aufwandskonto');
     await userEvent.clear(account);
     await userEvent.type(account, '6640');
@@ -277,6 +295,31 @@ describe('ExpensesSection', () => {
 
     expect(correctMutation).toHaveBeenCalledWith(expect.objectContaining({ id: 'claim-1', account: '6640' }));
     expect(confirmMutation).toHaveBeenCalledWith({ id: 'claim-1' });
+  });
+
+  it('creates a payout from a booked receipt and opens the draft', async () => {
+    rows.current = [claimRow({ status: 'booked' })];
+    renderPage();
+
+    const action = await screen.findByRole('button', { name: 'Auszahlung anlegen' });
+    expect(screen.queryByRole('button', { name: 'Korrigieren & neu buchen' })).not.toBeInTheDocument();
+    await userEvent.click(action);
+
+    await waitFor(() =>
+      expect(payoutState.create).toHaveBeenCalledWith({ founderId: 'f1', claimIds: ['claim-1'] }),
+    );
+    expect(payoutState.navigate).toHaveBeenCalledWith('/expenses/payouts/SP-2026-0003');
+  });
+
+  it('labels the payout action as open when the receipt is already in a draft', async () => {
+    rows.current = [claimRow({ status: 'booked', payoutId: 'payout-1' })];
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Auszahlung öffnen' }));
+    await waitFor(() =>
+      expect(payoutState.create).toHaveBeenCalledWith({ founderId: 'f1', claimIds: ['claim-1'] }),
+    );
+    expect(payoutState.navigate).toHaveBeenCalledWith('/expenses/payouts/SP-2026-0003');
   });
 
   it('offers no admin actions to a founder', async () => {
